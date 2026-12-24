@@ -3,7 +3,7 @@ const userModel = require("../models/users.model")
 const jwt = require("jsonwebtoken")
 
 
-
+//user registration controller
 async function userRegisterController(req,res){
     const {email,name,password} = req.body
     const isExists = await userModel.findOne({
@@ -22,7 +22,7 @@ const user = await userModel.create({
 
 
 const token = jwt.sign({userId:user._id},process.env.JWT_SECRET,{expiresIn:"3d"})
-res.cookies("token",token)
+res.cookie("token",token)
 
 res.status(201).json({
     user:{
@@ -37,6 +37,41 @@ res.status(201).json({
 })
 
 }
+
+
+//user login controller
+async function userLoginController(req,res){
+    const {email,password} = req.body
+    const user = await userModel.findOne({email})
+
+    if(!user){
+        return res.status(401).json({ 
+            message : "Invalid email or password",
+        })
+    }
+    const isMatch = await user.comparePassword(password)
+    if(!isMatch){
+        return res.status(401).json({ 
+            message : "Invalid email or password",
+        })
+    }
+
+    const token = jwt.sign({userId:user._id},process.env.JWT_SECRET,{expiresIn:"3d"})
+    res.cookie("token",token)
+
+    res.status(200).json({
+        user:{
+            _id:user._id,
+            email:user.email,
+            name:user.name
+        },
+        token,
+        message:"User logged in successfully",
+        success:"success",
+    })
+
+}
 module.exports = {
-    userRegisterController
+    userRegisterController,
+    userLoginController
 }

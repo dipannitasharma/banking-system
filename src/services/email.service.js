@@ -46,4 +46,18 @@ async function sendRegistrationEmail(userEmail, Name) {
   await sendEmail(userEmail, subject, text, html);
 }
 
-module.exports = sendRegistrationEmail;
+async function sendTransactionEmail(userEmail, Name, amount, toAccount) {
+  const subject = 'Transaction Confirmation';
+  const text = `Hello ${Name},\n\nYour transaction of $${amount} to account ${toAccount} has been confirmed.\n\nBest regards,\nThe Backend Ledger Team`;
+  const html = `<p>Hello ${Name},</p><p>Your transaction of $${amount} to account ${toAccount} has been confirmed.</p><p>Best regards,<br>The Backend Ledger Team</p>`;
+  await sendEmail(userEmail, subject, text, html);
+}
+
+async function sendTransactionFailureEmail(userEmail, Name, amount, toAccount) {
+  const subject = 'Transaction Failure Notification';
+  const text = `Hello ${Name},\n\nWe regret to inform you that your transaction of $${amount} to account ${toAccount} has failed. Please check your account details and try again.\n\nBest regards,\nThe Backend Ledger Team`;
+  const html = `<p>Hello ${Name},</p><p>We regret to inform you that your transaction of $${amount} to account ${toAccount} has failed. Please check your account details and try again.</p><p>Best regards,<br>The Backend Ledger Team</p>`;
+  await sendEmail(userEmail, subject, text, html);
+}
+
+module.exports = {sendRegistrationEmail, sendTransactionEmail, sendTransactionFailureEmail};

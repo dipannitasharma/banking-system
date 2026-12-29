@@ -2,6 +2,8 @@ const userModel = require("../models/users.model")
 
 const jwt = require("jsonwebtoken")
 
+const tokenBlacklistModel = require("../models/blacklist.model")
+
 
 async function authMiddleware(req, res, next) {
 
@@ -9,6 +11,11 @@ async function authMiddleware(req, res, next) {
 
     if (!token) {
         return res.status(401).json({ message: "Access denied. No token provided." })
+    }
+
+    const isBlacklisted = await tokenBlacklistModel.findOne({ token })
+    if (isBlacklisted) {
+        return res.status(401).json({ message: "Access denied. Token is blacklisted." })
     }
 
     try {
@@ -28,6 +35,11 @@ async function authSystemUserMiddleware(req, res, next) {
   if (!token) {
       return res.status(401).json({ message: "Access denied. No token provided." })
   }
+  const isBlacklisted = await tokenBlacklistModel.findOne({ token })
+  if (isBlacklisted) {
+      return res.status(401).json({ message: "Access denied. Token is blacklisted." })
+  }
+  
   try{
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
     const user = await userModel.findById(decoded.id).select("+systemUser")

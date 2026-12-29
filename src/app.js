@@ -15,6 +15,10 @@ const accountRouter = require("./routes/account.routes")
 const transactionRouter = require("./routes/transaction.routes")
 
 //use routes
+app.get("/",(req,res)=>{
+    res.send("Welcome to the Ledger API")
+})
+
 app.use("/api/auth", authRouter)
 app.use("/api/accounts", accountRouter)
 app.use("/api/transactions", transactionRouter)

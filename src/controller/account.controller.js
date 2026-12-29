@@ -10,4 +10,24 @@ async function createAccountController(req,res){
     res.status(201).json({message:"Account created successfully",account})
 }
 
-module.exports = {createAccountController}
+async function getUsersAccountsController(req,res){
+    const user = req.user
+    const accounts = await accountModel.find({user:user._id})
+    res.status(200).json({message:"Accounts retrieved successfully",accounts})
+}
+
+/**
+ * GET /api/accounts/balance/:accountId
+ * get the balance of a specific account
+ */
+async function getAccountBalanceController(req,res){
+    const {accountId} = req.params
+    const account = await accountModel.findOne({_id:accountId,user:req.user._id})
+    if(!account){
+        return res.status(404).json({message:"Account not found"})
+    }
+    const balance = await account.getBalance()
+    res.status(200).json({message:"Account balance retrieved successfully",balance:balance,accountId:account._id})
+}
+
+module.exports = {createAccountController, getUsersAccountsController, getAccountBalanceController}

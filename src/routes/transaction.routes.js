@@ -12,4 +12,11 @@ const transactionController = require("../controller/transaction.controller")
 transactionRoutes.post('/', authMiddleware.authMiddleware, transactionController.createTransaction);
 
 
+/**
+ * POST /api/transactions/system/initial-funds
+ * Gets all transactions.
+ */
+
+transactionRoutes.post('/system/initial-funds', authMiddleware.authSystemUserMiddleware, transactionController.createInitialFundsTransaction);
+
 module.exports = transactionRoutes;

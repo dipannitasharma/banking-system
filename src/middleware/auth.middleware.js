@@ -20,7 +20,7 @@ async function authMiddleware(req, res, next) {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
-        const user = await userModel.findById(decoded.id)
+        const user = await userModel.findById(decoded.userId)
         req.user = user
         return next()
     } catch (error) {
@@ -42,7 +42,7 @@ async function authSystemUserMiddleware(req, res, next) {
   
   try{
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
-    const user = await userModel.findById(decoded.id).select("+systemUser")
+    const user = await userModel.findById(decoded.userId).select("+systemUser")
     if(!user.systemUser){
       return res.status(403).json({ message: "Access denied. User is not a system user." })
     }
